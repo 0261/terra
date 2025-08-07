@@ -47,8 +47,9 @@ resource "oci_core_instance" "coolify_instance" {
 
   # 부팅 이미지 설정
   source_details {
-    source_type = "image"                                         # 이미지에서 부팅
-    source_id   = data.oci_core_images.ubuntu_images.images[0].id # 최신 Ubuntu 이미지 사용
+    source_type             = "image"                                         # 이미지에서 부팅
+    source_id               = data.oci_core_images.ubuntu_images.images[0].id # 최신 Ubuntu 이미지 사용
+    boot_volume_size_in_gbs = 50                                              # 부트 볼륨 50GB로 제한 (비용 최적화)
   }
 
   # 가상 네트워크 인터페이스 카드(VNIC) 설정
@@ -68,7 +69,10 @@ resource "oci_core_instance" "coolify_instance" {
     }))
   }
 
-  preserve_boot_volume = true # 인스턴스 종료 시 부트 볼륨 보존
+  preserve_boot_volume = false # 인스턴스 종료 시 부트 볼륨 보존
+
+  freeform_tags = var.tags
+
 
   # 라이프사이클 관리 (주석 처리됨)
   # 프로덕션 환경에서는 아래 주석을 해제하여 실수로 인한 변경/삭제 방지
@@ -117,6 +121,7 @@ resource "oci_core_public_ip" "coolify_ip_assignment" {
   display_name   = "coolify-reserved-ip"
   lifetime       = "RESERVED"                                                      # 예약된 IP (영구적)
   private_ip_id  = data.oci_core_private_ips.coolify_private_ips.private_ips[0].id # Primary private IP ID
+  freeform_tags  = var.tags
 
   # 인스턴스가 먼저 생성된 후 IP 할당
   depends_on = [oci_core_instance.coolify_instance]
