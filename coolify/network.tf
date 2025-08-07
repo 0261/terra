@@ -15,6 +15,7 @@ resource "oci_core_vcn" "coolify_vcn" {
   display_name   = "coolify-vcn"
   cidr_blocks    = ["10.0.0.0/16"] # 65,536개의 IP 주소 제공 (10.0.0.0 ~ 10.0.255.255)
   dns_label      = "coolifyvcn"    # DNS 해상도를 위한 라벨
+  freeform_tags  = var.tags
 }
 
 # =============================================================================
@@ -27,6 +28,7 @@ resource "oci_core_internet_gateway" "coolify_igw" {
   vcn_id         = oci_core_vcn.coolify_vcn.id
   display_name   = "coolify-igw"
   enabled        = true # 게이트웨이 활성화
+  freeform_tags  = var.tags
 }
 
 # =============================================================================
@@ -38,6 +40,8 @@ resource "oci_core_route_table" "coolify_rt" {
   compartment_id = var.compartment_id
   vcn_id         = oci_core_vcn.coolify_vcn.id
   display_name   = "coolify-rt"
+  freeform_tags  = var.tags
+
 
   # 모든 인터넷 트래픽(0.0.0.0/0)을 인터넷 게이트웨이로 라우팅
   route_rules {
@@ -60,6 +64,7 @@ resource "oci_core_subnet" "coolify_subnet" {
   route_table_id    = oci_core_route_table.coolify_rt.id     # 위에서 정의한 라우트 테이블 사용
   security_list_ids = [oci_core_security_list.coolify_sl.id] # 보안 리스트 연결
   dns_label         = "coolifysubnet"                        # DNS 해상도를 위한 라벨
+  freeform_tags     = var.tags
 }
 
 

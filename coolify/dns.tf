@@ -17,6 +17,7 @@ resource "oci_dns_zone" "coolify_zone" {
   compartment_id = var.compartment_id
   name           = var.dns_zone_name # 도메인명 (예: example.com)
   zone_type      = "PRIMARY"         # 주 DNS 존 (권한 있는 네임서버)
+  freeform_tags  = var.tags
 }
 
 # 기존 DNS 존 데이터 조회 (조건부)

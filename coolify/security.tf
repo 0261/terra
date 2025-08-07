@@ -15,6 +15,8 @@ resource "oci_core_security_list" "coolify_sl" {
   compartment_id = var.compartment_id
   vcn_id         = oci_core_vcn.coolify_vcn.id
   display_name   = "coolify-security-list"
+  freeform_tags  = var.tags
+
 
   # =============================================================================
   # EGRESS RULES (아웃바운드 트래픽)

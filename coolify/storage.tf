@@ -20,6 +20,7 @@ resource "oci_core_volume" "coolify_data_volume" {
   size_in_gbs         = 100 # 100GB 크기의 볼륨
   # 볼륨 성능 타입: Balanced (기본값) - 가격과 성능의 균형
   # 필요시 Higher Performance 또는 Ultra High Performance 선택 가능
+  freeform_tags = var.tags
 }
 
 # =============================================================================
