@@ -37,6 +37,17 @@ apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 systemctl start docker
 systemctl enable docker
 
+# Docker 서비스가 완전히 시작될 때까지 대기
+echo "Waiting for Docker to start..."
+for i in {1..30}; do
+    if systemctl is-active --quiet docker; then
+        echo "Docker is running"
+        break
+    fi
+    echo "Waiting for Docker... ($i/30)"
+    sleep 2
+done
+
 # ===== 5. 추가 볼륨 설정 (선택사항) =====
 # Terraform에서 추가 디스크를 연결한 경우 자동 마운트
 if [ -e /dev/oracleoci/oraclevdb ]; then
@@ -128,7 +139,13 @@ echo "System Information:"
 echo "CPU: $(nproc) cores"
 echo "Memory: $(free -h | grep Mem | awk '{print $2}')"
 echo "Disk: $(df -h / | tail -1 | awk '{print $2}')"
-echo "Docker version: $(docker --version)"
+
+# Docker 설치 확인 후 버전 출력
+if command -v docker &> /dev/null; then
+    echo "Docker version: $(docker --version)"
+else
+    echo "Docker is not installed or not available yet"
+fi
 
 # 완료
 echo "User data script completed at $(date)"
